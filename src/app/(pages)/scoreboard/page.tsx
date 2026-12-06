@@ -140,7 +140,7 @@ export default function ScoreboardPage() {
               >
                 <td className="p-4 font-medium">{team.teamName}</td>
                 {ROUND_NUMBERS.map((round) => {
-                  const hidden = isFrozen && round === Round.C;
+                  const hidden = isFrozen && round === (Round.C as number);
                   return (
                     <React.Fragment key={round}>
                       <td className="p-4 text-center">

@@ -203,8 +203,6 @@ export const userManagementRouter = createTRPCRouter({
         })
         .then((user) => user?.role);
 
-      console.log("Assigning user with role:", userRole);
-
       await db.user.update({
         where: { id: input.userId },
         data: {

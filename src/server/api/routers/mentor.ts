@@ -213,8 +213,7 @@ async function assertMentorsTeam(
   const pair = assignment?.mentorPair;
 
   if (
-    !pair ||
-    pair.edition !== CURRENT_EDITION ||
+    pair?.edition !== CURRENT_EDITION ||
     (pair.mentorAId !== mentorId && pair.mentorBId !== mentorId)
   ) {
     throw new TRPCError({
@@ -579,8 +578,7 @@ export const mentorRouter = createTRPCRouter({
         });
 
         if (
-          !existing ||
-          existing.teamId !== input.teamId ||
+          existing?.teamId !== input.teamId ||
           existing.edition !== CURRENT_EDITION ||
           existing.week !== input.week
         ) {
@@ -862,7 +860,7 @@ export const mentorRouter = createTRPCRouter({
         where: { teamId: input.teamId },
       });
 
-      if (!assignment || assignment.mentorPairId !== pair.id) {
+      if (assignment?.mentorPairId !== pair.id) {
         throw new TRPCError({
           code: "FORBIDDEN",
           message: "This team isn't assigned to your pair.",

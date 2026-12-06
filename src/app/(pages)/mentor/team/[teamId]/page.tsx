@@ -8,8 +8,9 @@ import { api } from "~/trpc/server";
 export default async function MentorTeamWeekPage({
   params,
 }: {
-  params: { teamId: string };
+  params: Promise<{ teamId: string }>;
 }) {
+  const { teamId } = await params;
   const session = await getServerAuthSession();
 
   if (!session) {
@@ -33,7 +34,7 @@ export default async function MentorTeamWeekPage({
       </div>
 
       <main className="space-y-6 px-4 pb-20 pt-6 md:px-20">
-        <WeeklyTracking teamId={params.teamId} initialWeek={currentWeek} />
+        <WeeklyTracking teamId={teamId} initialWeek={currentWeek} />
       </main>
 
       <Footer />

@@ -1,8 +1,8 @@
 "use client";
 
 import { zodResolver } from "@hookform/resolvers/zod";
-import { Control, useForm } from "react-hook-form";
-import { z } from "zod";
+import { type Control, useForm } from "react-hook-form";
+import { type z } from "zod";
 
 import { toast } from "sonner";
 import { Button } from "~/app/_components/shadcn/ui/button";

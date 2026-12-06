@@ -46,3 +46,8 @@ yarn-error.log*
 .idea
 # local mock database snapshots (contain real data)
 db-snapshots/
+
+# candidate data files (PII) must never be committed
+/*.csv
+/*.xlsx
+example_upload/

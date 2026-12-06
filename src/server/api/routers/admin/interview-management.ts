@@ -130,7 +130,7 @@ export const interviewManagementRouter = createTRPCRouter({
         },
       });
 
-      if (!user || !user.team) {
+      if (!user?.team) {
         throw new TRPCError({
           code: "BAD_REQUEST",
           message: "User must be assigned to a team",
@@ -273,7 +273,7 @@ export const interviewManagementRouter = createTRPCRouter({
       const candidates = users.map((u) => ({
         id: u.id,
         teamId: u.teamId!,
-        area: (u.interviewArea as Area | null) ?? null,
+        area: u.interviewArea ?? null,
       }));
       const { assignments, unassigned } = assignInterviews(
         candidates,

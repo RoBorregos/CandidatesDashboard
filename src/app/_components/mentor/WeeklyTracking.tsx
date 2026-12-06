@@ -136,7 +136,7 @@ export default function WeeklyTracking({
       const next = EMPTY_OBJECTIVES();
 
       for (const row of data.objectives) {
-        const area = row.area as AreaKey;
+        const area = row.area;
         if (!next[area]) continue;
 
         const scores = emptyScores();

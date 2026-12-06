@@ -31,7 +31,6 @@ export const adminRouter = createTRPCRouter({
   setFinalSubmissionOpen: finalSubmissionRouter.setFinalSubmissionOpen,
 
   // Schedule Management
-  uploadTeamData: scheduleManagementRouter.uploadTeamData,
   regenerateSchedules: scheduleManagementRouter.regenerateSchedules,
   generateSingleRound: scheduleManagementRouter.generateSingleRound,
   getScheduleTables: scheduleManagementRouter.getScheduleTables,
@@ -77,7 +76,6 @@ export const adminRouter = createTRPCRouter({
   deleteUnavailability: staffManagementRouter.deleteUnavailability,
 
   // Testing Utilities
-  runTestCase: testingUtilitiesRouter.runTestCase,
   debugTeamSchedules: testingUtilitiesRouter.debugTeamSchedules,
 
   // Mentor Management

@@ -12,13 +12,13 @@ export const genericDataSchema = z.object({
     message: "obtainedBonus must be a boolean",
   }),
   roundTimeSeconds: z.coerce
-    .number()
+    .number<number>()
     .int()
     .min(0, { message: "roundTimeSeconds must be greater than or equal to 0" })
     .max(600, {
       message: "roundTimeSeconds must be less than or equal to 600",
     }),
-  lackOfProgress: z.coerce.number().int().min(-1, {
+  lackOfProgress: z.coerce.number<number>().int().min(-1, {
     message: "lackOfProgress must be greater than or equal to -1",
   }),
   roundId: z.enum(["1", "2", "3"]),
@@ -28,7 +28,7 @@ export const genericDataSchema = z.object({
 export const challengeASchema = z.object({
   genericFormSchema: genericDataSchema,
   flagsAccomplished: z.coerce
-    .number({
+    .number<number>({
       message: "flagsAccomplished must be an integer",
     })
     .int()
@@ -49,7 +49,7 @@ export const challengeBSchema = z.object({
 
   trackData: z.object({
     trackPoints: z.coerce
-      .number()
+      .number<number>()
       .int()
       .min(0, {
         message: "Trackpoints must be greater than or equal to 0",
@@ -64,7 +64,7 @@ export const challengeBSchema = z.object({
 export const challengeCSchema = z.object({
   genericFormSchema: genericDataSchema,
   detectedColors: z.coerce
-    .number()
+    .number<number>()
     .int()
     .min(0, {
       message: "Detected colors must be greater than or equal to 0",
@@ -73,7 +73,7 @@ export const challengeCSchema = z.object({
       message: "Detected colors must be less than or equal to 14",
     }),
   passedObstacles: z.coerce
-    .number()
+    .number<number>()
     .int()
     .min(0, {
       message: "Passed obstacles must be greater than or equal to 0",
@@ -107,21 +107,21 @@ export const challengeCSchema = z.object({
  */
 export const trackRunBaseSchema = z.object({
   round: z.coerce
-    .number()
+    .number<number>()
     .int()
     .refine((round) => (ROUND_NUMBERS as readonly number[]).includes(round), {
       message: "round must be 1, 2 or 3",
     }),
   teamId: z.string().min(1, { message: "Select a team" }),
   runSeconds: z.coerce
-    .number()
+    .number<number>()
     .int()
     .min(0, { message: "Run time must be at least 0" })
     .max(MAX_RUN_SECONDS, {
       message: `Run time must be at most ${MAX_RUN_SECONDS} seconds`,
     }),
   lackOfProgress: z.coerce
-    .number()
+    .number<number>()
     .int()
     .min(0, { message: "Lack of progress must be at least 0" }),
 });
@@ -129,14 +129,14 @@ export const trackRunBaseSchema = z.object({
 export const mazeRunSchema = trackRunBaseSchema
   .extend({
     detectedColors: z.coerce
-      .number()
+      .number<number>()
       .int()
       .min(0)
       .max(MAZE_LIMITS.detectedColors, {
         message: `At most ${MAZE_LIMITS.detectedColors} colors`,
       }),
     speedbumps: z.coerce
-      .number()
+      .number<number>()
       .int()
       .min(0)
       .max(MAZE_LIMITS.speedbumps, {
@@ -145,7 +145,7 @@ export const mazeRunSchema = trackRunBaseSchema
     reachedFinalCheckpoint: z.boolean(),
     returnBonus: z.boolean(),
     arucoMarkers: z.coerce
-      .number()
+      .number<number>()
       .int()
       .min(0)
       .max(MAZE_LIMITS.arucoMarkers, {

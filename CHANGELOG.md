@@ -20,7 +20,7 @@
 - Removed `console.log` calls that wrote sessions and team PII to server logs (issue 020).
 
 ### Added
-- CI runs `npm audit --omit=dev --audit-level=high`, `tsc --noEmit` and lint; Dependabot config (issue 030).
+- CI runs `npm audit --omit=dev --audit-level=high` and `next build` (which type-checks and lints); Dependabot config (issue 030).
 
 ### Changed
 - Dynamic route `params` and `headers()` are awaited (Next 15 API).

@@ -91,7 +91,7 @@ export default function MentorManagement() {
         id: candidate.id,
         name: candidate.name,
         email: candidate.email,
-        challenge: group.challenge as string | null,
+        challenge: group.challenge,
         mentors: group.mentors,
       })),
     );

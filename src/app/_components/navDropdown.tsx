@@ -2,7 +2,7 @@ import Image from "next/image";
 import Link from "next/link";
 import menu from "rbrgs/../public/images/menu.svg";
 import SignInButton from "./SignInButton";
-import { Session } from "next-auth";
+import { type Session } from "next-auth";
 import {
   Sheet,
   SheetContent,
@@ -10,7 +10,7 @@ import {
   SheetClose,
 } from "r/components/ui/sheet";
 import { Role } from "@prisma/client";
-import { StaticImport } from "next/dist/shared/lib/get-img-props";
+import { type StaticImport } from "next/dist/shared/lib/get-img-props";
 
 export default function NavDropdown({ session }: { session: Session | null }) {
   return (

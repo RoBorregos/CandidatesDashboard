@@ -24,10 +24,11 @@ export const dynamic = "force-dynamic";
  */
 export async function GET(
   req: NextRequest,
-  { params }: { params: { id: string } },
+  { params }: { params: Promise<{ id: string }> },
 ) {
   const denied = rejectUnlessRobot(req);
   if (denied) return denied;
+  const { id } = await params;
 
   const search = req.nextUrl.searchParams;
   const edition = editionParam(search);
@@ -35,11 +36,11 @@ export async function GET(
 
   const [team, members] = await Promise.all([
     db.team.findUnique({
-      where: { id: params.id },
+      where: { id },
       select: teamScheduleSelect,
     }),
     db.registrationMember.findMany({
-      where: teamMembersWhere(params.id, edition),
+      where: teamMembersWhere(id, edition),
       orderBy: { name: "asc" },
       select: {
         id: true,

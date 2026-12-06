@@ -1,12 +1,9 @@
-import { z } from "zod";
-import { TRPCError } from "@trpc/server";
-
 import {
   createTRPCRouter,
   protectedProcedure,
   publicProcedure,
 } from "~/server/api/trpc";
-import { roleAfterJoiningTeam, roleAfterLeavingTeam } from "~/lib/roles";
+import { roleAfterLeavingTeam } from "~/lib/roles";
 import {
   countedRuns,
   latestByTeamAndRound,
@@ -14,45 +11,6 @@ import {
 } from "~/lib/scoring";
 
 export const teamRouter = createTRPCRouter({
-  createTeam: protectedProcedure
-    .input(
-      z.object({
-        name: z.string().min(1).max(50),
-        userArea: z
-          .enum(["MECHANICS", "ELECTRONICS", "PROGRAMMING"])
-          .optional(),
-      }),
-    )
-    .mutation(async ({ ctx, input }) => {
-      // Prevent duplicate names
-      const existingTeam = await ctx.db.team.findUnique({
-        where: { name: input.name },
-      });
-      if (existingTeam) {
-        throw new TRPCError({
-          code: "CONFLICT",
-          message: "Team with this name already exists",
-        });
-      }
-
-      // Create the new team
-      const team = await ctx.db.team.create({
-        data: { name: input.name },
-      });
-
-      // Assign user to the team and set role/interview area
-
-      await ctx.db.user.update({
-        where: { id: ctx.session.user.id },
-        data: {
-          teamId: team.id,
-          role: roleAfterJoiningTeam(ctx.session.user.role),
-          ...(input.userArea ? { interviewArea: input.userArea } : {}),
-        },
-      });
-
-      return team;
-    }),
   getTeam: protectedProcedure.query(async ({ ctx }) => {
     const user = await ctx.db.user.findFirst({
       where: {
@@ -88,39 +46,8 @@ export const teamRouter = createTRPCRouter({
         challengeC: true,
       },
     });
-    console.log(team);
     return team;
   }),
-
-  saveDriveLink: protectedProcedure
-    .input(z.object({ teamId: z.string(), link: z.string() }))
-    .mutation(async ({ ctx, input }) => {
-      const team = await ctx.db.team.update({
-        where: {
-          id: input.teamId,
-        },
-        data: {
-          id: input.teamId,
-          driveLink: input.link,
-        },
-      });
-      return team;
-    }),
-
-  saveGithubLink: protectedProcedure
-    .input(z.object({ teamId: z.string(), link: z.string() }))
-    .mutation(async ({ ctx, input }) => {
-      const team = await ctx.db.team.update({
-        where: {
-          id: input.teamId,
-        },
-        data: {
-          id: input.teamId,
-          githubLink: input.link,
-        },
-      });
-      return team;
-    }),
 
   getTeamIds: protectedProcedure.query(async ({ ctx }) => {
     return ctx.db.team.findMany({

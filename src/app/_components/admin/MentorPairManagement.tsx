@@ -674,8 +674,7 @@ export default function MentorPairManagement() {
               </p>
             )}
 
-            {preview.data &&
-              preview.data.steps.length === 0 &&
+            {preview.data?.steps.length === 0 &&
               preview.data.unassignableTeams.length === 0 && (
                 <p className="py-4 text-center text-gray-400">
                   No beginner teams are waiting for a mentor pair.

@@ -11,11 +11,7 @@ import { redirect } from "next/navigation";
 import Link from "next/link";
 import { Role } from "@prisma/client";
 
-export default async function TeamPage({
-  params,
-}: {
-  params: { teampage: string };
-}) {
+export default async function TeamPage() {
   const session = await getServerAuthSession();
   if (!session) {
     return (

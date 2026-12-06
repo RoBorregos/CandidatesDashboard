@@ -52,7 +52,9 @@ const t = initTRPC.context<typeof createTRPCContext>().create({
       data: {
         ...shape.data,
         zodError:
-          error.cause instanceof ZodError ? error.cause.flatten() : null,
+          error.cause instanceof ZodError
+            ? (error.cause as ZodError<Record<string, unknown>>).flatten()
+            : null,
       },
     };
   },
@@ -122,7 +124,7 @@ export const publicProcedure = t.procedure.use(timingMiddleware);
 export const protectedProcedure = t.procedure
   .use(timingMiddleware)
   .use(({ ctx, next }) => {
-    if (!ctx.session || !ctx.session.user) {
+    if (!ctx.session?.user) {
       throw new TRPCError({ code: "UNAUTHORIZED" });
     }
     return next({
@@ -138,7 +140,7 @@ export const protectedProcedure = t.procedure
 
 export const roleProtectionMiddleware = (roles: Role[]) =>
   t.middleware(({ ctx, next }) => {
-    if (!ctx.session || !ctx.session.user) {
+    if (!ctx.session?.user) {
       throw new TRPCError({
         code: "UNAUTHORIZED",
         message: "No session found. Try logging in again.",
@@ -192,7 +194,7 @@ export const adminProcedure = protectedProcedure
  * data (registrations, admin panel) — a mentor is not necessarily an admin.
  */
 export const mentorProtectionMiddleware = t.middleware(({ ctx, next }) => {
-  if (!ctx.session || !ctx.session.user) {
+  if (!ctx.session?.user) {
     throw new TRPCError({
       code: "UNAUTHORIZED",
       message: "No session found. Try logging in again.",

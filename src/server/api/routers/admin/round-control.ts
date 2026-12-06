@@ -7,16 +7,14 @@ export const roundControlRouter = createTRPCRouter({
     try {
       let config = await ctx.db.config.findFirst();
 
-      if (!config) {
-        config = await ctx.db.config.create({
-          data: {
-            freeze: true,
-            competitionStarted: false,
-            currentRound: 1,
-            roundsRevealed: 0,
-          },
-        });
-      }
+      config ??= await ctx.db.config.create({
+        data: {
+          freeze: true,
+          competitionStarted: false,
+          currentRound: 1,
+          roundsRevealed: 0,
+        },
+      });
 
       return config;
     } catch {
@@ -74,31 +72,23 @@ export const roundControlRouter = createTRPCRouter({
       }),
     )
     .mutation(async ({ ctx, input }) => {
-      console.log(
-        `Toggling round ${input.roundNumber} to ${input.isVisible ? "visible" : "hidden"}`,
-      );
-
       try {
-        const updateResult = await ctx.db.round.updateMany({
+        await ctx.db.round.updateMany({
           where: { number: input.roundNumber },
           data: { isVisible: input.isVisible },
         });
 
-        console.log(`Updated ${updateResult.count} rounds`);
-
         let config;
         try {
           config = await ctx.db.config.findFirst();
-          if (!config) {
-            config = await ctx.db.config.create({
-              data: {
-                freeze: true,
-                competitionStarted: false,
-                currentRound: 1,
-                roundsRevealed: 0,
-              },
-            });
-          }
+          config ??= await ctx.db.config.create({
+            data: {
+              freeze: true,
+              competitionStarted: false,
+              currentRound: 1,
+              roundsRevealed: 0,
+            },
+          });
 
           const visibleRoundsCount = await ctx.db.round
             .findMany({
@@ -117,8 +107,6 @@ export const roundControlRouter = createTRPCRouter({
               competitionStarted: hasAnyVisible,
             },
           });
-
-          console.log(`Config updated: ${visibleRoundsCount} rounds revealed`);
         } catch (configError) {
           console.warn("Config table error (ignoring):", configError);
         }
@@ -162,7 +150,6 @@ export const roundControlRouter = createTRPCRouter({
         }
       });
 
-      console.log("Round visibility status:", roundStatus);
       return roundStatus;
     } catch (error) {
       console.error("Error getting round visibility:", error);
@@ -202,16 +189,14 @@ export const roundControlRouter = createTRPCRouter({
 
       // Update config
       let config = await ctx.db.config.findFirst();
-      if (!config) {
-        config = await ctx.db.config.create({
-          data: {
-            freeze: true,
-            competitionStarted: false,
-            currentRound: 1,
-            roundsRevealed: 0,
-          },
-        });
-      }
+      config ??= await ctx.db.config.create({
+        data: {
+          freeze: true,
+          competitionStarted: false,
+          currentRound: 1,
+          roundsRevealed: 0,
+        },
+      });
 
       const totalVisible = revealedNumbers.length + 1;
       await ctx.db.config.update({

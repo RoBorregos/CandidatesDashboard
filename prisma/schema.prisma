@@ -507,7 +507,7 @@ model ChallengeA {
   teamId            String
   createdAt         DateTime @default(now())
   roundId           String
-  user              User     @relation(fields: [judgeID], references: [id], onDelete: Cascade)
+  user              User     @relation(fields: [judgeID], references: [id], onDelete: Restrict)
   team              Team     @relation(fields: [teamId], references: [id], onDelete: Cascade)
 }
 
@@ -522,7 +522,7 @@ model ChallengeB {
   roundTimeSeconds Int
   teamId           String
   createdAt        DateTime  @default(now())
-  user             User      @relation(fields: [judgeID], references: [id], onDelete: Cascade)
+  user             User      @relation(fields: [judgeID], references: [id], onDelete: Restrict)
   team             Team      @relation(fields: [teamId], references: [id], onDelete: Cascade)
 }
 
@@ -543,7 +543,7 @@ model ChallengeC {
   createdAt                  DateTime @default(now())
   crossedRampWithoutLOP      Boolean
   crossedRampWithoutTouching Boolean
-  user                       User     @relation(fields: [judgeID], references: [id], onDelete: Cascade)
+  user                       User     @relation(fields: [judgeID], references: [id], onDelete: Restrict)
   team                       Team     @relation(fields: [teamId], references: [id], onDelete: Cascade)
 }
 
@@ -559,7 +559,7 @@ model MazeRun {
   team   Team   @relation(fields: [teamId], references: [id], onDelete: Cascade)
 
   judgeId String
-  judge   User   @relation("MazeRunJudge", fields: [judgeId], references: [id], onDelete: Cascade)
+  judge   User   @relation("MazeRunJudge", fields: [judgeId], references: [id], onDelete: Restrict)
 
   detectedColors         Int
   speedbumps             Int
@@ -588,7 +588,7 @@ model LevelsRun {
   team   Team   @relation(fields: [teamId], references: [id], onDelete: Cascade)
 
   judgeId String
-  judge   User   @relation("LevelsRunJudge", fields: [judgeId], references: [id], onDelete: Cascade)
+  judge   User   @relation("LevelsRunJudge", fields: [judgeId], references: [id], onDelete: Restrict)
 
   tookBall Boolean
   // NOT_REACHED | WITHOUT_BALL | WITH_BALL, from CHECKPOINT_RESULTS in ~/lib/scoring.

@@ -45,8 +45,8 @@ const toWeekNumber = (week: WeekKey): number => (week === "FINAL" ? FINAL_WEEK :
 // Open on the week the competition is on right now (~/lib/weeks) instead of
 // always starting at week 2, which by now is mostly history.
 function defaultWeek(weeks: readonly WeekKey[]): WeekKey {
-  return weeks.includes(CURRENT_WEEK as WeekKey)
-    ? (CURRENT_WEEK as WeekKey)
+  return weeks.includes(CURRENT_WEEK)
+    ? CURRENT_WEEK
     : (weeks[0] ?? ALL_WEEKS[0]);
 }
 

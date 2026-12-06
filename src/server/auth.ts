@@ -57,6 +57,36 @@ async function resolveTeamId(
   return team?.id ?? null;
 }
 
+const isStaff = (role: Role) => role === Role.ADMIN || role === Role.JUDGE;
+
+/**
+ * Re-derives ADMIN/JUDGE from the Admin/Judge tables and stores any change, so
+ * removing someone from those tables demotes them instead of leaving the role
+ * on `User.role` forever.
+ */
+async function syncStaffRole(user: {
+  id: string;
+  email?: string | null;
+  role: Role;
+  teamId: string | null;
+}): Promise<Role> {
+  let staff: Role | null = null;
+  if (user.email) {
+    const where = {
+      email: { equals: user.email, mode: "insensitive" as const },
+    };
+    if (await db.admin.findFirst({ where })) staff = Role.ADMIN;
+    else if (await db.judge.findFirst({ where })) staff = Role.JUDGE;
+  }
+
+  const fallback = user.teamId ? Role.CONTESTANT : Role.UNASSIGNED;
+  const role = staff ?? (isStaff(user.role) ? fallback : user.role);
+  if (role !== user.role) {
+    await db.user.update({ where: { id: user.id }, data: { role } });
+  }
+  return role;
+}
+
 /**
  * Options for NextAuth.js used to configure adapters, providers, callbacks, etc.
  *
@@ -64,7 +94,6 @@ async function resolveTeamId(
  */
 export const authOptions: NextAuthOptions = {
   events: {
-
     signIn: async ({ user }) => {
       const email = user.email;
       if (!email) return;
@@ -75,28 +104,8 @@ export const authOptions: NextAuthOptions = {
       });
       if (!current) return;
 
-      const isAdmin = await db.admin.findFirst({
-        where: { email: { equals: email, mode: "insensitive" } },
-      });
-      if (isAdmin) {
-        if (current.role !== Role.ADMIN) {
-          await db.user.update({ where: { email }, data: { role: Role.ADMIN } });
-        }
-        return;
-      }
-
-      const isJudge = await db.judge.findFirst({
-        where: {
-          // Warning: If developing with mysql this will cause build to fail
-          email: { equals: email, mode: "insensitive" },
-        },
-      });
-      if (isJudge) {
-        if (current.role !== Role.JUDGE) {
-          await db.user.update({ where: { email }, data: { role: Role.JUDGE } });
-        }
-        return;
-      }
+      current.role = await syncStaffRole({ ...current, email });
+      if (isStaff(current.role)) return;
 
       // What this person filled in the registration form, if anything.
       const member = await db.registrationMember.findFirst({
@@ -150,16 +159,23 @@ export const authOptions: NextAuthOptions = {
     },
   },
   callbacks: {
-    session: ({ session, user }) => ({
-      ...session,
-      user: {
-        ...session.user,
-        role: user.role,
-        id: user.id,
-        teamId: user.teamId,
-        isMentor: user.isMentor,
-      },
-    }),
+    session: async ({ session, user }) => {
+      // Staff roles are re-checked on every request so revocation is immediate.
+      const role = isStaff(user.role) ? await syncStaffRole(user) : user.role;
+      if (role !== user.role) {
+        await db.session.deleteMany({ where: { userId: user.id } });
+      }
+      return {
+        ...session,
+        user: {
+          ...session.user,
+          role,
+          id: user.id,
+          teamId: user.teamId,
+          isMentor: user.isMentor,
+        },
+      };
+    },
   },
   adapter: PrismaAdapter(db) as Adapter,
   session: {

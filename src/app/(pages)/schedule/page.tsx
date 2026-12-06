@@ -37,9 +37,7 @@ const TRACKS: Track[] = ["A", "B"];
 
 export default function SchedulePage() {
   const query = api.team.getVisibleSchedules.useQuery();
-  const teams: ScheduleTeam[] = Array.isArray(query.data)
-    ? (query.data as ScheduleTeam[])
-    : [];
+  const teams: ScheduleTeam[] = Array.isArray(query.data) ? query.data : [];
   const { isLoading } = query;
 
   // Highlights the user's own team; their full schedule and scores are on

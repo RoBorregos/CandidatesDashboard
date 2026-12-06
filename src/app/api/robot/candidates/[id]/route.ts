@@ -24,16 +24,17 @@ export const dynamic = "force-dynamic";
  */
 export async function GET(
   req: NextRequest,
-  { params }: { params: { id: string } },
+  { params }: { params: Promise<{ id: string }> },
 ) {
   const denied = rejectUnlessRobot(req);
   if (denied) return denied;
+  const { id } = await params;
 
   const search = req.nextUrl.searchParams;
   const edition = editionParam(search);
   const lang = langParam(search);
   const member = await db.registrationMember.findFirst({
-    where: { id: params.id, edition, registration: notRejected },
+    where: { id: id, edition, registration: notRejected },
     select: {
       name: true,
       ...interviewSelect,

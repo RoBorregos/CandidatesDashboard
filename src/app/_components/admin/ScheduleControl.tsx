@@ -51,20 +51,6 @@ export default function ScheduleControl({
   const { data: scheduleTables, refetch: refetchTables } =
     api.admin.getScheduleTables.useQuery(undefined, { enabled: showTables });
 
-  const runTestCase = api.admin.runTestCase.useMutation({
-    onSuccess(data) {
-      toast(
-        `${data.message} - ${data.teamsCreated} teams, ${data.tablesGenerated} tables generated`,
-      );
-      void refetchScheduleTeams();
-      setShowTables(true);
-      void refetchTables();
-    },
-    onError(error) {
-      toast("Error running test case");
-      console.error(error);
-    },
-  });
 
   const generateSingleRound = api.admin.generateSingleRound.useMutation({
     onSuccess(data) {
@@ -167,13 +153,6 @@ export default function ScheduleControl({
               : "Generate All 9 Schedule Tables"}
           </button>
 
-          <button
-            onClick={() => runTestCase.mutate()}
-            disabled={runTestCase.isPending}
-            className="rounded bg-purple-600 px-6 py-2 hover:bg-purple-700 disabled:opacity-50"
-          >
-            {runTestCase.isPending ? "Running..." : "Run Test Case (6 Teams)"}
-          </button>
 
           {scheduleTables && scheduleTables.length > 0 && (
             <button

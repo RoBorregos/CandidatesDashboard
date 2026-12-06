@@ -383,7 +383,7 @@ export default function TeamManagement({
               </p>
             )}
 
-            {preview.data && preview.data.steps.length === 0 && (
+            {preview.data?.steps.length === 0 && (
               <p className="py-4 text-center text-gray-400">
                 No unassigned users to assign.
               </p>

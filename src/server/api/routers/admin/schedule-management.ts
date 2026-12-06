@@ -1,7 +1,5 @@
 import { adminProcedure, createTRPCRouter } from "~/server/api/trpc";
-import { parse } from "csv-parse";
 import { parse as parseCsv } from "csv-parse/sync";
-import fs from "fs";
 import { z } from "zod";
 import { TRPCError } from "@trpc/server";
 import type { Prisma, PrismaClient } from "@prisma/client";
@@ -146,7 +144,7 @@ async function findInterviewConflicts(
     interviewed.map((u) => ({
       id: u.id,
       teamId: u.teamId!,
-      area: (u.interviewArea as Area | null) ?? null,
+      area: u.interviewArea ?? null,
     })),
     interviewed.map((u) => ({
       candidateId: u.id,
@@ -364,7 +362,7 @@ export const scheduleManagementRouter = createTRPCRouter({
           delimiter: detectDelimiter(input.csv),
           relax_column_count: true,
           skip_empty_lines: true,
-        }) as string[][];
+        });
       } catch (error) {
         throw new TRPCError({
           code: "BAD_REQUEST",
@@ -571,90 +569,6 @@ export const scheduleManagementRouter = createTRPCRouter({
       }));
   }),
 
-  // Existing uploadTeamData procedure
-  uploadTeamData: adminProcedure.mutation(async ({ ctx }) => {
-    const records: string[][] = [];
-    const parser = parse({
-      delimiter: ",",
-    });
-    parser.on("readable", function () {
-      let record: unknown;
-      while ((record = parser.read() as unknown)) {
-        const typedRecord = record as string[];
-        console.log(typedRecord);
-        if (typedRecord[0] === "Nombre") {
-          continue;
-        }
-        records.push(typedRecord);
-      }
-    });
-    // R1_PistaA,R1_PistaB,R1_PistaC,R2_PistaA,R2_PistaB,R2_PistaC,R3_PistaA,R3_PistaB,R3_PistaC
-    const filePath = "public/schedule.csv";
-
-    fs.createReadStream(filePath).pipe(parser);
-
-    parser.on("end", function () {
-      void (async () => {
-        for (const row of records) {
-          const teamObject = await ctx.db.team.findFirst({
-            where: {
-              name: row[0]?.trim() ?? "",
-            },
-          });
-
-          await ctx.db.round.deleteMany({
-            where: {
-              teamId: teamObject?.id,
-            },
-          });
-
-          await ctx.db.round.create({
-            data: {
-              teamId: teamObject?.id,
-              number: 1,
-              challenges: {
-                create: [
-                  { name: "Pista A", time: ComputeDate({ date: row[1] }) },
-                  { name: "Pista B", time: ComputeDate({ date: row[2] }) },
-                  { name: "Pista C", time: ComputeDate({ date: row[3] }) },
-                ],
-              },
-            },
-          });
-
-          await ctx.db.round.create({
-            data: {
-              teamId: teamObject?.id,
-              number: 2,
-              challenges: {
-                create: [
-                  { name: "Pista A", time: ComputeDate({ date: row[4] }) },
-                  { name: "Pista B", time: ComputeDate({ date: row[5] }) },
-                  { name: "Pista C", time: ComputeDate({ date: row[6] }) },
-                ],
-              },
-            },
-          });
-          await ctx.db.round.create({
-            data: {
-              teamId: teamObject?.id,
-              number: 3,
-              challenges: {
-                create: [
-                  { name: "Pista A", time: ComputeDate({ date: row[7] }) },
-                  { name: "Pista B", time: ComputeDate({ date: row[8] }) },
-                  { name: "Pista C", time: ComputeDate({ date: row[9] }) },
-                ],
-              },
-            },
-          });
-        }
-      })();
-    });
-
-    return "Finished";
-  }),
-
   regenerateSchedules: adminProcedure
     .input(
       z.object({
@@ -748,15 +662,13 @@ export const scheduleManagementRouter = createTRPCRouter({
                 where: { teamId: team.id, number: round },
               });
 
-              if (!roundRecord) {
-                roundRecord = await ctx.db.round.create({
-                  data: {
-                    teamId: team.id,
-                    number: round,
-                    isVisible: false, // Will be revealed manually
-                  },
-                });
-              }
+              roundRecord ??= await ctx.db.round.create({
+                data: {
+                  teamId: team.id,
+                  number: round,
+                  isVisible: false, // Will be revealed manually
+                },
+              });
 
               // Create the challenge entry
               await ctx.db.challenge.create({
@@ -806,10 +718,6 @@ export const scheduleManagementRouter = createTRPCRouter({
       const pistaNames = ["Pista A", "Pista B", "Pista C"];
       const challengeNames = ["Challenge 1", "Challenge 2", "Challenge 3"];
 
-      console.log(
-        `Generating single round ${roundNumber} starting at ${startTime}`,
-      );
-
       // Delete existing data for this specific round only
       for (const team of activeTeams) {
         await ctx.db.round.deleteMany({
@@ -819,10 +727,6 @@ export const scheduleManagementRouter = createTRPCRouter({
 
       const [startHour, startMinute] = startTime.split(":").map(Number);
       const baseStartMinutes = (startHour ?? 8) * 60 + (startMinute ?? 30);
-
-      console.log(
-        `Round ${roundNumber}: startTime=${startTime}, parsed=${startHour}:${startMinute}, baseStartMinutes=${baseStartMinutes}`,
-      );
 
       // Create 3 challenges for this specific round
       for (let challengeIndex = 0; challengeIndex < 3; challengeIndex++) {
@@ -839,10 +743,6 @@ export const scheduleManagementRouter = createTRPCRouter({
             : baseStartMinutes +
               challengeIndex * (timePerChallenge + breakBetweenChallenges);
 
-        console.log(
-          `Challenge ${challengeIndex + 1}: timePerChallenge=${timePerChallenge}, challengeStartMinutes=${challengeStartMinutes}`,
-        );
-
         let currentSlotMinutes = challengeStartMinutes;
         const totalTimeSlots = Math.ceil(activeTeams.length / 3);
 
@@ -850,10 +750,6 @@ export const scheduleManagementRouter = createTRPCRouter({
           const hour = Math.floor(currentSlotMinutes / 60);
           const minute = currentSlotMinutes % 60;
           const timeString = `${hour.toString().padStart(2, "0")}:${minute.toString().padStart(2, "0")}`;
-
-          console.log(
-            `Challenge ${challengeIndex + 1}, Slot ${slotIndex}: currentSlotMinutes=${currentSlotMinutes}, time=${timeString}`,
-          );
 
           for (let pistaIndex = 0; pistaIndex < 3; pistaIndex++) {
             const teamIndex = slotIndex * 3 + pistaIndex;
@@ -873,15 +769,13 @@ export const scheduleManagementRouter = createTRPCRouter({
               where: { teamId: team.id, number: roundNumber },
             });
 
-            if (!roundRecord) {
-              roundRecord = await ctx.db.round.create({
-                data: {
-                  teamId: team.id,
-                  number: roundNumber,
-                  isVisible: false,
-                },
-              });
-            }
+            roundRecord ??= await ctx.db.round.create({
+              data: {
+                teamId: team.id,
+                number: roundNumber,
+                isVisible: false,
+              },
+            });
 
             await ctx.db.challenge.create({
               data: {
